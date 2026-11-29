@@ -1,0 +1,71 @@
+name: Build Android APK
+
+on:
+  workflow_dispatch:
+    inputs:
+      app_name:
+        description: "Название приложения"
+        required: false
+        default: "CodeRoom Studio"
+      package_id:
+        description: "Package ID (например com.coderoom.studio)"
+        required: false
+        default: "com.coderoom.studio"
+
+permissions:
+  contents: write
+  actions: read
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Setup Java 17 & Android SDK
+        uses: actions/setup-java@v5
+        with:
+          distribution: "temurin"
+          java-version: "17"
+
+      - name: Prepare web assets in www/
+        run: |
+          rm -rf www
+          mkdir -p www
+          cp index.html www/index.html
+          [ -d css ] && cp -r css www/ || true
+          [ -d js ] && cp -r js www/ || true
+          [ -d img ] && cp -r img www/ || true
+          [ -d audio ] && cp -r audio www/ || true
+          [ -d video ] && cp -r video www/ || true
+          [ -d fonts ] && cp -r fonts www/ || true
+          ls -lh www/index.html
+          grep -c "<style>" www/index.html || true
+
+      - name: Setup Capacitor & Android project
+        run: |
+          npm init -y
+          npm install --no-save @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6
+          APP_NAME="${{ github.event.inputs.app_name || 'CodeRoom Studio' }}"
+          PKG_ID="${{ github.event.inputs.package_id || 'com.coderoom.studio' }}"
+          npx cap init "$APP_NAME" "$PKG_ID" --web-dir=www
+          npx cap add android
+          npx cap sync android
+
+      - name: Build Debug APK
+        run: |
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: coderoom-studio-debug-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
