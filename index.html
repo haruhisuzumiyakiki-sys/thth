@@ -1,0 +1,2874 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>CodeRoom Studio — Проекты, Комнаты и APK</title>
+  <style>
+    :root {
+      --bg-base: #0b0f17;
+      --bg-elevated: #121826;
+      --bg-surface: #182134;
+      --bg-hover: #212d46;
+      --text-primary: #f1f5f9;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+      --accent: #38bdf8;
+      --accent-2: #818cf8;
+      --accent-contrast: #061018;
+      --border: rgba(148, 163, 184, 0.16);
+      --danger: #f43f5e;
+      --success: #10b981;
+      --warning: #f59e0b;
+      --grad-angle: 135deg;
+      --grad-speed: 14s;
+      --radius-sm: 10px;
+      --radius-md: 14px;
+      --radius-lg: 18px;
+      --shadow: 0 14px 34px rgba(0, 0, 0, 0.45);
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    [data-theme="obsidian"] {
+      --bg-base: #070709;
+      --bg-elevated: #0f1015;
+      --bg-surface: #161820;
+      --bg-hover: #202430;
+      --accent: #a78bfa;
+      --accent-2: #ec4899;
+      --accent-contrast: #0b0714;
+    }
+
+    [data-theme="emerald"] {
+      --bg-base: #06120f;
+      --bg-elevated: #0c1d18;
+      --bg-surface: #122922;
+      --bg-hover: #19382e;
+      --accent: #34d399;
+      --accent-2: #2dd4bf;
+      --accent-contrast: #04140f;
+    }
+
+    [data-theme="aurora"] {
+      --bg-base: #090d1a;
+      --bg-elevated: #11182c;
+      --bg-surface: #17213b;
+      --bg-hover: #213054;
+      --accent: #22d3ee;
+      --accent-2: #c084fc;
+      --accent-contrast: #051318;
+    }
+
+    [data-theme="sunset"] {
+      --bg-base: #14090d;
+      --bg-elevated: #210f16;
+      --bg-surface: #2e1520;
+      --bg-hover: #3e1d2b;
+      --accent: #fb7185;
+      --accent-2: #fbbf24;
+      --accent-contrast: #1a0509;
+    }
+
+    @keyframes gradientShift {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    @keyframes modalPop {
+      from {
+        opacity: 0;
+        transform: translateY(8px) scale(0.98);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      max-width: 100vw;
+      height: 100%;
+      background-color: var(--bg-base);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      overflow: hidden;
+      overscroll-behavior: none;
+    }
+
+    body.gradient-animated::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      background: linear-gradient(
+        var(--grad-angle),
+        color-mix(in srgb, var(--accent) 18%, transparent),
+        transparent 45%,
+        color-mix(in srgb, var(--accent-2) 18%, transparent)
+      );
+      background-size: 240% 240%;
+      animation: gradientShift var(--grad-speed) ease infinite;
+    }
+
+    .app-shell {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      width: 100%;
+      max-width: 100vw;
+      overflow: hidden;
+    }
+
+    .topbar {
+      flex: 0 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 14px;
+      width: 100%;
+      max-width: 100vw;
+      min-width: 0;
+      background: color-mix(in srgb, var(--bg-elevated) 90%, transparent);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex: 1 1 auto;
+      min-width: 0;
+      overflow: hidden;
+    }
+
+    .brand-title {
+      font-weight: 700;
+      font-size: 0.96rem;
+      letter-spacing: -0.01em;
+      min-width: 0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .sync-pill {
+      font-size: 0.7rem;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+      white-space: nowrap;
+      flex: 0 1 auto;
+      max-width: 116px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .sync-pill.ok {
+      color: var(--success);
+      border-color: color-mix(in srgb, var(--success) 45%, transparent);
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex: 0 0 auto;
+    }
+
+    .icon-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 36px;
+      height: 36px;
+      flex: 0 0 auto;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      font-size: 1rem;
+      cursor: pointer;
+      transition: transform 0.14s ease, background 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+    }
+
+    .icon-btn:hover {
+      background: var(--bg-hover);
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 16%, transparent);
+    }
+
+    .icon-btn:active {
+      transform: scale(0.95);
+    }
+
+    .main-area {
+      flex: 1 1 auto;
+      position: relative;
+      width: 100%;
+      max-width: 100vw;
+      min-width: 0;
+      overflow-y: auto;
+      overflow-x: hidden;
+      padding: 12px 12px 96px;
+    }
+
+    .view-panel {
+      display: none;
+      flex-direction: column;
+      gap: 12px;
+      width: 100%;
+      max-width: 1080px;
+      min-width: 0;
+      margin: 0 auto;
+      padding-bottom: 16px;
+    }
+
+    .view-panel.active {
+      display: flex;
+    }
+
+    .card {
+      width: 100%;
+      max-width: 100%;
+      min-width: 0;
+      background: color-mix(in srgb, var(--bg-elevated) 94%, transparent);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      box-shadow: var(--shadow);
+      overflow-wrap: anywhere;
+      word-break: break-word;
+      transition: border-color 0.18s ease;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+      min-width: 0;
+    }
+
+    .card-title {
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--text-secondary);
+      margin: 0;
+      min-width: 0;
+      overflow-wrap: anywhere;
+    }
+
+    .card-desc {
+      margin: 0 0 10px;
+      font-size: 0.84rem;
+      line-height: 1.48;
+      color: var(--text-secondary);
+    }
+
+    .export-target-box {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 9px 12px;
+      border-radius: var(--radius-sm);
+      background: color-mix(in srgb, var(--bg-base) 82%, var(--bg-surface));
+      border: 1px solid var(--border);
+      font-size: 0.82rem;
+      color: var(--text-secondary);
+      margin-bottom: 12px;
+      min-width: 0;
+    }
+
+    .export-target-text {
+      min-width: 0;
+      overflow-wrap: anywhere;
+    }
+
+    .export-target-text strong {
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 9px 13px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      font-size: 0.84rem;
+      font-weight: 600;
+      letter-spacing: 0.01em;
+      cursor: pointer;
+      max-width: 100%;
+      white-space: nowrap;
+      transition: background 0.16s ease, border-color 0.16s ease, transform 0.12s ease, box-shadow 0.16s ease;
+    }
+
+    .btn:hover {
+      background: var(--bg-hover);
+      border-color: color-mix(in srgb, var(--accent) 60%, var(--border));
+    }
+
+    .btn:active {
+      transform: scale(0.97);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: var(--accent-contrast);
+      border: none;
+      box-shadow: 0 6px 18px color-mix(in srgb, var(--accent) 28%, transparent);
+    }
+
+    .btn-primary:hover {
+      filter: brightness(1.08);
+      box-shadow: 0 8px 22px color-mix(in srgb, var(--accent) 38%, transparent);
+    }
+
+    .btn-danger {
+      color: #fda4af;
+      border-color: color-mix(in srgb, var(--danger) 40%, transparent);
+      background: color-mix(in srgb, var(--danger) 12%, transparent);
+    }
+
+    .btn-danger:hover {
+      background: color-mix(in srgb, var(--danger) 24%, transparent);
+    }
+
+    .btn-sm {
+      padding: 7px 11px;
+      font-size: 0.78rem;
+    }
+
+    .input, .select, .textarea {
+      width: 100%;
+      max-width: 100%;
+      min-width: 0;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: color-mix(in srgb, var(--bg-base) 88%, var(--bg-surface));
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-size: 0.88rem;
+      line-height: 1.4;
+      transition: border-color 0.16s ease, box-shadow 0.16s ease, background 0.16s ease;
+    }
+
+    .input::placeholder, .textarea::placeholder {
+      color: var(--text-muted);
+    }
+
+    .input:focus, .select:focus, .textarea:focus {
+      outline: none;
+      border-color: var(--accent);
+      background: var(--bg-base);
+      box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 18%, transparent);
+    }
+
+    .row-flex {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+      min-width: 0;
+      max-width: 100%;
+    }
+
+    .project-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      width: 100%;
+      min-width: 0;
+    }
+
+    .project-chip-select {
+      flex: 1 1 180px;
+      min-width: 0;
+    }
+
+    @media (max-width: 480px) {
+      .project-chip-select {
+        flex-basis: 100%;
+      }
+      .project-bar .btn {
+        flex: 1 1 auto;
+      }
+    }
+
+    .tree-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+      width: 100%;
+      min-width: 0;
+    }
+
+    .tree-search-input {
+      flex: 1 1 200px;
+      max-width: 100%;
+    }
+
+    .tree-root-box {
+      width: 100%;
+      max-width: 100%;
+      min-width: 0;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: color-mix(in srgb, var(--bg-base) 80%, transparent);
+      padding: 8px;
+      overflow-x: hidden;
+    }
+
+    .tree-root-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      flex-wrap: wrap;
+      padding: 7px 10px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-surface);
+      margin-bottom: 6px;
+      font-weight: 600;
+      font-size: 0.84rem;
+      min-width: 0;
+    }
+
+    .tree-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      min-width: 0;
+    }
+
+    .tree-node {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 7px 8px;
+      border-radius: var(--radius-sm);
+      font-size: 0.86rem;
+      cursor: pointer;
+      min-width: 0;
+      transition: background 0.14s ease;
+    }
+
+    .tree-node:hover {
+      background: var(--bg-hover);
+    }
+
+    .tree-node.active-file {
+      background: color-mix(in srgb, var(--accent) 18%, var(--bg-surface));
+      border-left: 3px solid var(--accent);
+    }
+
+    .tree-node-main {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+      flex: 1 1 auto;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .tree-children {
+      list-style: none;
+      margin: 2px 0 4px 12px;
+      padding-left: 8px;
+      border-left: 1px dashed var(--border);
+      min-width: 0;
+    }
+
+    .tree-children.collapsed {
+      display: none;
+    }
+
+    .editor-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+      font-size: 0.84rem;
+      color: var(--text-secondary);
+      min-width: 0;
+    }
+
+    .code-textarea {
+      width: 100%;
+      max-width: 100%;
+      min-width: 0;
+      min-height: 280px;
+      height: 55vh;
+      resize: vertical;
+      padding: 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: #070a10;
+      color: #e2e8f0;
+      font-family: var(--font-mono);
+      font-size: 0.84rem;
+      line-height: 1.55;
+      tab-size: 2;
+      transition: border-color 0.16s ease, box-shadow 0.16s ease;
+    }
+
+    .code-textarea:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 16%, transparent);
+    }
+
+    .preview-stage {
+      position: relative;
+      width: 100%;
+      max-width: 100%;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      background: #ffffff;
+      min-height: 320px;
+      height: 60vh;
+    }
+
+    .preview-stage.fullscreen-mode {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      height: 100vh;
+      width: 100vw;
+      border-radius: 0;
+      border: none;
+    }
+
+    .preview-iframe {
+      width: 100%;
+      height: 100%;
+      border: none;
+      display: block;
+      background: #ffffff;
+    }
+
+    .fs-exit-btn {
+      display: none;
+      position: fixed;
+      top: 12px;
+      right: 12px;
+      z-index: 65;
+    }
+
+    .preview-stage.fullscreen-mode .fs-exit-btn {
+      display: inline-flex;
+    }
+
+    .alert-box {
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      font-size: 0.83rem;
+      line-height: 1.45;
+      border: 1px solid transparent;
+      overflow-wrap: anywhere;
+    }
+
+    .alert-error {
+      background: color-mix(in srgb, var(--danger) 15%, transparent);
+      border-color: color-mix(in srgb, var(--danger) 45%, transparent);
+      color: #fecdd3;
+    }
+
+    .alert-info {
+      background: color-mix(in srgb, var(--accent) 13%, transparent);
+      border-color: color-mix(in srgb, var(--accent) 36%, transparent);
+      color: var(--text-primary);
+    }
+
+    .review-item {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      background: var(--bg-surface);
+      margin-bottom: 8px;
+      overflow-wrap: anywhere;
+    }
+
+    .review-project {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--accent);
+      margin-bottom: 4px;
+    }
+
+    .bottom-nav {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 30;
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+      max-width: 100vw;
+      background: color-mix(in srgb, var(--bg-elevated) 96%, transparent);
+      backdrop-filter: blur(14px);
+      border-top: 1px solid var(--border);
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    .room-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 6px 14px;
+      font-size: 0.75rem;
+      color: var(--text-secondary);
+      background: color-mix(in srgb, var(--bg-base) 78%, transparent);
+      border-bottom: 1px solid var(--border);
+      cursor: pointer;
+      min-width: 0;
+      transition: background 0.14s ease;
+    }
+
+    .room-strip:hover {
+      background: color-mix(in srgb, var(--bg-surface) 80%, transparent);
+    }
+
+    .room-strip span:first-child {
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .room-strip span:last-child {
+      flex: 0 0 auto;
+      white-space: nowrap;
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    .nav-tabs {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      width: 100%;
+    }
+
+    .nav-tab {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      padding: 8px 2px;
+      min-width: 0;
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 0.69rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: color 0.15s ease, background 0.15s ease;
+    }
+
+    .nav-tab span {
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .nav-tab.active {
+      color: var(--accent);
+      background: color-mix(in srgb, var(--accent) 12%, transparent);
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      background: rgba(2, 6, 23, 0.78);
+      backdrop-filter: blur(8px);
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 480px;
+      max-height: 86vh;
+      overflow-y: auto;
+      background: var(--bg-elevated);
+      border: 1px solid color-mix(in srgb, var(--accent) 24%, var(--border));
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      box-shadow: 0 22px 50px rgba(0, 0, 0, 0.6);
+      animation: modalPop 0.18s ease-out;
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .modal-title {
+      margin: 0;
+      font-size: 0.98rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .chips-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin: 8px 0 12px;
+    }
+
+    .chip-btn {
+      padding: 6px 11px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      font-size: 0.78rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: border-color 0.15s ease, background 0.15s ease, transform 0.1s ease;
+    }
+
+    .chip-btn:hover {
+      border-color: var(--accent);
+      background: var(--bg-hover);
+    }
+
+    .chip-btn:active {
+      transform: scale(0.96);
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 10px;
+    }
+
+    .field-label {
+      display: block;
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+      margin-bottom: 5px;
+      font-weight: 600;
+      letter-spacing: 0.01em;
+    }
+
+    .toast-container {
+      position: fixed;
+      bottom: 88px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 100;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      pointer-events: none;
+      width: min(92vw, 420px);
+    }
+
+    .toast {
+      padding: 10px 14px;
+      border-radius: var(--radius-sm);
+      background: color-mix(in srgb, var(--bg-surface) 95%, transparent);
+      backdrop-filter: blur(10px);
+      border: 1px solid color-mix(in srgb, var(--accent) 65%, var(--border));
+      color: var(--text-primary);
+      font-size: 0.84rem;
+      font-weight: 500;
+      box-shadow: var(--shadow);
+      text-align: center;
+    }
+  </style>
+</head>
+<body class="gradient-animated" data-theme="midnight">
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-title" id="headerTitle">CodeRoom Studio</span>
+        <span class="sync-pill" id="syncStatusPill">Локально</span>
+      </div>
+      <div class="topbar-actions">
+        <button type="button" class="icon-btn" id="openRoomBtn" title="Комната и пользователь" aria-label="Комната и пользователь">⚡</button>
+        <button type="button" class="icon-btn" id="openThemeBtn" title="Темы и оформление" aria-label="Темы и оформление">🎨</button>
+      </div>
+    </header>
+
+    <main class="main-area" id="mainArea">
+      <section class="view-panel active" id="panel-files" role="tabpanel">
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">Мои проекты</h2>
+            <button type="button" class="btn btn-primary btn-sm" id="createProjectBtn">+ Новый</button>
+          </div>
+          <div class="project-bar">
+            <select class="select project-chip-select" id="projectSelect" aria-label="Выбор проекта"></select>
+            <button type="button" class="btn btn-sm" id="renameProjectBtn">Переименовать</button>
+            <button type="button" class="btn btn-danger btn-sm" id="deleteProjectBtn">Удалить</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">Файлы и дерево проекта</h2>
+            <div class="row-flex">
+              <button type="button" class="btn btn-sm" id="openNewFolderBtn">+ Папка</button>
+              <button type="button" class="btn btn-sm" id="openNewFileBtn">+ Файл</button>
+              <button type="button" class="btn btn-sm" id="uploadFilesBtn">Загрузить</button>
+              <input type="file" id="fileUploadInput" multiple hidden />
+            </div>
+          </div>
+
+          <div class="tree-toolbar">
+            <input type="search" class="input tree-search-input" id="fileSearchInput" placeholder="Поиск по файлам и папкам..." />
+            <div class="row-flex">
+              <button type="button" class="btn btn-sm" id="expandAllBtn" title="Раскрыть все папки">Развернуть</button>
+              <button type="button" class="btn btn-sm" id="collapseAllBtn" title="Свернуть все папки">Свернуть</button>
+            </div>
+          </div>
+
+          <div class="tree-root-box">
+            <div class="tree-root-header">
+              <span id="treeRootLabel">📁 Корень проекта</span>
+              <span id="treeStats" style="font-size:0.74rem;color:var(--text-secondary);font-weight:400;"></span>
+            </div>
+            <ul class="tree-list" id="fileTreeContainer"></ul>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">Сохранение проекта в .HTML</h2>
+          </div>
+          <p class="card-desc">
+            Выберите папку для сохранения, затем нажмите <strong>«Скачать»</strong>, чтобы сохранить готовый файл <strong>.html</strong> с кодом проекта.
+          </p>
+          <div class="export-target-box" id="selectedSaveFolderBox">
+            <span class="export-target-text">📂 Папка: <strong id="selectedSaveFolderName">не выбрана (будет использована папка загрузок)</strong></span>
+          </div>
+          <div class="row-flex">
+            <button type="button" class="btn btn-sm" id="exportHtmlFolderBtn">Выбрать папку</button>
+            <button type="button" class="btn btn-primary btn-sm" id="exportHtmlDownloadBtn">Скачать</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="view-panel" id="panel-code" role="tabpanel">
+        <div class="card">
+          <div class="editor-meta">
+            <div style="min-width:0;overflow-wrap:anywhere;">
+              <strong id="editorFilePath">Файл не выбран</strong>
+              <span id="editorDirtyBadge" style="margin-left:6px;color:var(--warning);"></span>
+            </div>
+            <div class="row-flex">
+              <button type="button" class="btn btn-primary btn-sm" id="saveCodeBtn">Сохранить</button>
+              <button type="button" class="btn btn-sm" id="clearCodeBtn">Очистить</button>
+              <button type="button" class="btn btn-sm" id="copyCodeBtn">Копировать</button>
+              <button type="button" class="btn btn-danger btn-sm" id="deleteActiveFileBtn">Удалить</button>
+            </div>
+          </div>
+          <textarea class="code-textarea" id="codeEditorTextarea" placeholder="Выберите файл во вкладке «Файлы» или создайте новый файл..."></textarea>
+        </div>
+      </section>
+
+      <section class="view-panel" id="panel-preview" role="tabpanel">
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">Живое превью проекта</h2>
+            <div class="row-flex">
+              <button type="button" class="btn btn-primary btn-sm" id="refreshPreviewBtn">Обновить</button>
+              <button type="button" class="btn btn-sm" id="fullscreenPreviewBtn">Во весь экран</button>
+            </div>
+          </div>
+          <div id="previewErrorBox" class="alert-box alert-error" style="display:none;margin-bottom:10px;"></div>
+          <div class="preview-stage" id="previewStage">
+            <button type="button" class="btn btn-sm fs-exit-btn" id="exitFullscreenPreviewBtn">✕ Выйти</button>
+            <iframe class="preview-iframe" id="previewIframe" sandbox="allow-scripts allow-modals allow-forms"></iframe>
+          </div>
+        </div>
+      </section>
+
+      <section class="view-panel" id="panel-partner" role="tabpanel">
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">Отправка партнёру и просмотр</h2>
+            <button type="button" class="btn btn-primary btn-sm" id="sendToPartnerBtn">Отправить партнёру</button>
+          </div>
+          <p class="card-desc">
+            Рабочий код каждого участника изолирован. При отправке партнёр получает только готовый просмотр без доступа к исходному коду и может оставить отзыв.
+          </p>
+          <div id="partnerEmptyState" class="alert-box alert-info">
+            Пока нет присланной сборки в текущей комнате. Нажмите «Отправить партнёру», чтобы передать результат.
+          </div>
+          <div id="partnerViewContainer" style="display:none;">
+            <div class="row-flex" style="margin-bottom:10px;justify-content:space-between;">
+              <span id="partnerBuildMeta" style="font-size:0.82rem;color:var(--text-secondary);"></span>
+              <div class="row-flex">
+                <button type="button" class="btn btn-sm" id="reloadPartnerBtn">Перезагрузить</button>
+                <button type="button" class="btn btn-sm" id="fullscreenPartnerBtn">Во весь экран</button>
+              </div>
+            </div>
+            <div class="preview-stage" id="partnerStage" style="height:300px;margin-bottom:12px;">
+              <button type="button" class="btn btn-sm fs-exit-btn" id="exitFullscreenPartnerBtn">✕ Выйти</button>
+              <iframe class="preview-iframe" id="partnerIframe" sandbox="allow-scripts allow-forms"></iframe>
+            </div>
+            <div class="card" style="background:var(--bg-surface);box-shadow:none;">
+              <label class="field-label" for="partnerReviewInput">Оставить отзыв по присланному проекту</label>
+              <textarea class="textarea" id="partnerReviewInput" rows="3" placeholder="Напишите ваш отзыв..."></textarea>
+              <div style="margin-top:8px;">
+                <button type="button" class="btn btn-primary btn-sm" id="submitReviewBtn">Отправить отзыв</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">Мои отзывы</h2>
+            <span id="reviewsCountBadge" style="font-size:0.78rem;color:var(--text-secondary);"></span>
+          </div>
+          <div id="myReviewsList"></div>
+        </div>
+      </section>
+
+      <section class="view-panel" id="panel-apk" role="tabpanel">
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">Сборка APK через GitHub Actions</h2>
+          </div>
+          <div class="grid-2">
+            <div>
+              <label class="field-label" for="apkAppName">Название приложения</label>
+              <input type="text" class="input" id="apkAppName" placeholder="My Web App" />
+            </div>
+            <div>
+              <label class="field-label" for="apkPackageId">Package ID</label>
+              <input type="text" class="input" id="apkPackageId" placeholder="com.example.coderoomapp" />
+            </div>
+            <div>
+              <label class="field-label" for="ghUsername">GitHub Username</label>
+              <input type="text" class="input" id="ghUsername" placeholder="octocat" />
+            </div>
+            <div>
+              <label class="field-label" for="ghRepo">Репозиторий</label>
+              <input type="text" class="input" id="ghRepo" placeholder="my-apk-repo" />
+            </div>
+          </div>
+          <div style="margin-top:10px;">
+            <label class="field-label" for="ghToken">GitHub Personal Access Token (workflow scope)</label>
+            <input type="password" class="input" id="ghToken" placeholder="ghp_..." autocomplete="off" />
+          </div>
+
+          <div class="row-flex" style="margin-top:12px;">
+            <button type="button" class="btn btn-sm" id="generateWorkflowBtn">Обновить build-apk.yml</button>
+            <button type="button" class="btn btn-sm" id="downloadWorkflowBtn">Скачать build-apk.yml</button>
+            <button type="button" class="btn btn-primary btn-sm" id="triggerApkBuildBtn">Запустить сборку APK</button>
+          </div>
+
+          <div style="margin-top:12px;">
+            <label class="field-label" for="workflowPreviewArea">Содержимое .github/workflows/build-apk.yml</label>
+            <textarea class="code-textarea" id="workflowPreviewArea" style="height:210px;min-height:170px;"></textarea>
+          </div>
+          <div id="apkBuildLog" class="alert-box alert-info" style="margin-top:10px;display:none;"></div>
+        </div>
+      </section>
+    </main>
+
+    <nav class="bottom-nav" aria-label="Основная навигация">
+      <div class="room-strip" id="bottomRoomStrip" title="Нажмите для смены пользователя и комнаты">
+        <span id="bottomUserRoomText">Пользователь 1 • Комната: не выбрана</span>
+        <span>Настроить ⚡</span>
+      </div>
+      <div class="nav-tabs" role="tablist">
+        <button type="button" class="nav-tab active" data-tab="files" role="tab" aria-selected="true">📁<span>Файлы</span></button>
+        <button type="button" class="nav-tab" data-tab="code" role="tab" aria-selected="false">💻<span>Код</span></button>
+        <button type="button" class="nav-tab" data-tab="preview" role="tab" aria-selected="false">👁️<span>Превью</span></button>
+        <button type="button" class="nav-tab" data-tab="partner" role="tab" aria-selected="false">🤝<span>Партнёр</span></button>
+        <button type="button" class="nav-tab" data-tab="apk" role="tab" aria-selected="false">📦<span>APK</span></button>
+      </div>
+    </nav>
+  </div>
+
+  <div class="modal-backdrop" id="roomModal" role="dialog" aria-modal="true" aria-labelledby="roomModalTitle">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3 class="modal-title" id="roomModalTitle">⚡ Пользователь и комната</h3>
+        <button type="button" class="icon-btn" data-close-modal="roomModal" aria-label="Закрыть">✕</button>
+      </div>
+
+      <label class="field-label">Выберите профиль участника</label>
+      <div class="row-flex" style="margin-bottom:12px;">
+        <button type="button" class="btn" id="pickUser1Btn" style="flex:1;">Пользователь 1</button>
+        <button type="button" class="btn" id="pickUser2Btn" style="flex:1;">Пользователь 2</button>
+      </div>
+
+      <label class="field-label">Режим комнаты</label>
+      <div class="row-flex" style="margin-bottom:12px;">
+        <button type="button" class="btn" id="modeCreateRoomBtn" style="flex:1;">Создать комнату</button>
+        <button type="button" class="btn" id="modeJoinRoomBtn" style="flex:1;">Войти по ключу</button>
+      </div>
+
+      <div id="createRoomBox">
+        <label class="field-label" for="generatedRoomKeyInput">Ключ созданной комнаты</label>
+        <div class="row-flex">
+          <input type="text" class="input" id="generatedRoomKeyInput" readonly style="flex:1;" />
+          <button type="button" class="btn btn-sm" id="regenerateKeyBtn">Новый ключ</button>
+        </div>
+      </div>
+
+      <div id="joinRoomBox" style="display:none;">
+        <label class="field-label" for="joinRoomKeyInput">Введите ключ комнаты от создателя</label>
+        <input type="text" class="input" id="joinRoomKeyInput" placeholder="Например: ROOM-8K4P2M" />
+      </div>
+
+      <div style="margin-top:14px;padding-top:12px;border-top:1px solid var(--border);">
+        <label class="field-label" for="firebaseDbUrlInput">Firebase Realtime Database URL (опционально)</label>
+        <input type="url" class="input" id="firebaseDbUrlInput" placeholder="https://your-project-default-rtdb.firebaseio.com" />
+      </div>
+
+      <div class="row-flex" style="justify-content:flex-end;margin-top:14px;">
+        <button type="button" class="btn btn-sm" data-close-modal="roomModal">Отмена</button>
+        <button type="button" class="btn btn-primary btn-sm" id="applyRoomSettingsBtn">Применить</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="themeModal" role="dialog" aria-modal="true" aria-labelledby="themeModalTitle">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3 class="modal-title" id="themeModalTitle">🎨 Темы и оформление</h3>
+        <button type="button" class="icon-btn" data-close-modal="themeModal" aria-label="Закрыть">✕</button>
+      </div>
+
+      <label class="field-label">Готовые тёмные и градиентные темы</label>
+      <div class="chips-row" id="themePresetsRow">
+        <button type="button" class="chip-btn" data-theme-choice="midnight">Midnight</button>
+        <button type="button" class="chip-btn" data-theme-choice="obsidian">Obsidian</button>
+        <button type="button" class="chip-btn" data-theme-choice="emerald">Emerald</button>
+        <button type="button" class="chip-btn" data-theme-choice="aurora">Aurora</button>
+        <button type="button" class="chip-btn" data-theme-choice="sunset">Sunset</button>
+      </div>
+
+      <div class="grid-2" style="margin-top:10px;">
+        <div>
+          <label class="field-label" for="customAccentInput">Акцентный цвет 1</label>
+          <input type="color" class="input" id="customAccentInput" value="#38bdf8" style="height:40px;padding:3px;" />
+        </div>
+        <div>
+          <label class="field-label" for="customAccent2Input">Акцентный цвет 2</label>
+          <input type="color" class="input" id="customAccent2Input" value="#818cf8" style="height:40px;padding:3px;" />
+        </div>
+      </div>
+
+      <div style="margin-top:12px;">
+        <label class="field-label" for="gradSpeedRange">Скорость перелива градиента (<span id="gradSpeedLabel">14s</span>)</label>
+        <input type="range" id="gradSpeedRange" min="4" max="30" value="14" style="width:100%;" />
+      </div>
+
+      <div style="margin-top:10px;">
+        <label style="display:flex;align-items:center;gap:8px;font-size:0.86rem;cursor:pointer;">
+          <input type="checkbox" id="gradToggleCheckbox" checked />
+          Включить анимацию переливающегося градиента
+        </label>
+      </div>
+
+      <div class="row-flex" style="justify-content:flex-end;margin-top:14px;">
+        <button type="button" class="btn btn-primary btn-sm" data-close-modal="themeModal">Готово</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="newFolderModal" role="dialog" aria-modal="true" aria-labelledby="newFolderTitle">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3 class="modal-title" id="newFolderTitle">Новая папка</h3>
+        <button type="button" class="icon-btn" data-close-modal="newFolderModal" aria-label="Закрыть">✕</button>
+      </div>
+      <p style="margin:0 0 8px;font-size:0.82rem;color:var(--text-secondary);">Например: css, js, img, audio, video, fonts</p>
+      <input type="text" class="input" id="newFolderNameInput" placeholder="Имя папки" />
+      <div class="chips-row" id="folderChipsRow">
+        <button type="button" class="chip-btn" data-chip="css">css</button>
+        <button type="button" class="chip-btn" data-chip="js">js</button>
+        <button type="button" class="chip-btn" data-chip="img">img</button>
+        <button type="button" class="chip-btn" data-chip="audio">audio</button>
+        <button type="button" class="chip-btn" data-chip="video">video</button>
+        <button type="button" class="chip-btn" data-chip="fonts">fonts</button>
+      </div>
+      <label class="field-label" for="newFolderParentSelect">Расположение</label>
+      <select class="select" id="newFolderParentSelect"></select>
+      <div class="row-flex" style="justify-content:flex-end;margin-top:14px;">
+        <button type="button" class="btn btn-sm" data-close-modal="newFolderModal">Отмена</button>
+        <button type="button" class="btn btn-primary btn-sm" id="confirmNewFolderBtn">Готово</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="newFileModal" role="dialog" aria-modal="true" aria-labelledby="newFileTitle">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3 class="modal-title" id="newFileTitle">Новый файл</h3>
+        <button type="button" class="icon-btn" data-close-modal="newFileModal" aria-label="Закрыть">✕</button>
+      </div>
+      <p id="newFileLocationLabel" style="margin:0 0 8px;font-size:0.82rem;color:var(--text-secondary);">Расположение: В корне проекта</p>
+      <input type="text" class="input" id="newFileNameInput" placeholder="Имя файла (например, index.html)" />
+      <div class="chips-row" id="fileChipsRow">
+        <button type="button" class="chip-btn" data-chip="index.html">index.html</button>
+        <button type="button" class="chip-btn" data-chip="style.css">style.css</button>
+        <button type="button" class="chip-btn" data-chip="app.js">app.js</button>
+        <button type="button" class="chip-btn" data-chip="data.json">data.json</button>
+      </div>
+      <label class="field-label" for="newFileFolderSelect">Папка размещения</label>
+      <select class="select" id="newFileFolderSelect"></select>
+      <div class="row-flex" style="justify-content:flex-end;margin-top:14px;">
+        <button type="button" class="btn btn-sm" data-close-modal="newFileModal">Отмена</button>
+        <button type="button" class="btn btn-primary btn-sm" id="confirmNewFileBtn">Готово</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast-container" id="toastContainer" aria-live="polite"></div>
+
+  <script>
+    (() => {
+      "use strict";
+
+      const STORAGE_KEY = "coderoom_studio_v1";
+      const FS_DB_NAME = "coderoom_studio_fs_v1";
+      const FS_STORE_NAME = "handles";
+      const EXPORT_DIR_KEY = "export_html_dir";
+      const channel = "BroadcastChannel" in window ? new BroadcastChannel("coderoom_studio_channel") : null;
+
+      let selectedExportDirHandle = null;
+
+      function isMobileBrowserOrWebView() {
+        const ua = navigator.userAgent || "";
+        return /Android|iPhone|iPad|iPod|wv|WebView/i.test(ua);
+      }
+
+      function uid(prefix = "id") {
+        return `${prefix}_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 7)}`;
+      }
+
+      function generateRoomKey() {
+        const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+        let code = "ROOM-";
+        for (let i = 0; i < 6; i++) {
+          code += chars[Math.floor(Math.random() * chars.length)];
+        }
+        return code;
+      }
+
+      function createStarterProject(name = "Демо-проект") {
+        const pid = uid("proj");
+        return {
+          id: pid,
+          name,
+          folders: [
+            { id: `${pid}_f_css`, name: "css", parentId: null, expanded: true },
+            { id: `${pid}_f_js`, name: "js", parentId: null, expanded: true }
+          ],
+          files: [
+            {
+              id: `${pid}_file_html`,
+              name: "index.html",
+              folderId: null,
+              content: "<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>" + name + "</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <main class="box">
+    <h1>Привет из " + name + "</h1>
+    <p>Отредактируйте код во вкладке «Код» и нажмите «Обновить» в «Превью».</p>
+    <button id="demoBtn">Нажми меня</button>
+    <p id="counterOut">Нажатий: 0</p>
+  </main>
+  <script src="js/app.js"><" + "/script>
+</body>
+</html>"
+            },
+            {
+              id: `${pid}_file_css`,
+              name: "style.css",
+              folderId: `${pid}_f_css`,
+              content: "* { box-sizing: border-box; }
+body {
+  margin: 0;
+  padding: 16px;
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  font-family: system-ui, sans-serif;
+  background: #0f172a;
+  color: #f8fafc;
+}
+.box {
+  width: 100%;
+  max-width: 420px;
+  padding: 20px;
+  border-radius: 14px;
+  background: #1e293b;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+h1 { font-size: clamp(1.3rem, 5vw, 1.9rem); margin-top: 0; }
+button {
+  padding: 10px 18px;
+  border: 0;
+  border-radius: 8px;
+  background: #38bdf8;
+  color: #061018;
+  font-weight: 700;
+  cursor: pointer;
+}"
+            },
+            {
+              id: `${pid}_file_js`,
+              name: "app.js",
+              folderId: `${pid}_f_js`,
+              content: "let count = 0;
+const btn = document.getElementById("demoBtn");
+const out = document.getElementById("counterOut");
+if (btn && out) {
+  btn.addEventListener("click", () => {
+    count += 1;
+    out.textContent = "Нажатий: " + count;
+  });
+}"
+            }
+          ]
+        };
+      }
+
+      function defaultState() {
+        const starter = createStarterProject("Стартовый проект");
+        return {
+          session: {
+            user: "Пользователь 1",
+            roomKey: generateRoomKey(),
+            firebaseUrl: "",
+            hasConfiguredRoom: false
+          },
+          theme: {
+            preset: "midnight",
+            accent: "#38bdf8",
+            accent2: "#818cf8",
+            gradSpeed: 14,
+            gradEnabled: true
+          },
+          exportFolderName: "",
+          projects: [starter],
+          activeProjectId: starter.id,
+          activeFileId: starter.files[0].id,
+          searchQuery: "",
+          selectedFolderId: null,
+          partnerSubmissions: {},
+          reviews: [],
+          apkConfig: {
+            appName: "CodeRoomApp",
+            packageId: "com.coderoom.mobileapp",
+            ghUsername: "",
+            ghRepo: "",
+            ghToken: ""
+          }
+        };
+      }
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return defaultState();
+          const parsed = JSON.parse(raw);
+          const base = defaultState();
+          const merged = {
+            ...base,
+            ...parsed,
+            session: { ...base.session, ...(parsed.session || {}) },
+            theme: { ...base.theme, ...(parsed.theme || {}) },
+            apkConfig: { ...base.apkConfig, ...(parsed.apkConfig || {}) },
+            projects: Array.isArray(parsed.projects) && parsed.projects.length ? parsed.projects : base.projects,
+            reviews: Array.isArray(parsed.reviews) ? parsed.reviews : [],
+            partnerSubmissions: parsed.partnerSubmissions && typeof parsed.partnerSubmissions === "object" ? parsed.partnerSubmissions : {}
+          };
+          if (!merged.projects.some(p => p.id === merged.activeProjectId)) {
+            merged.activeProjectId = merged.projects[0].id;
+          }
+          return merged;
+        } catch (err) {
+          console.error("Ошибка чтения состояния:", err);
+          return defaultState();
+        }
+      }
+
+      let state = loadState();
+      let isDirty = false;
+      let activeModalId = null;
+      let lastFocusedElement = null;
+
+      function openFsDb() {
+        return new Promise((resolve, reject) => {
+          if (!("indexedDB" in window)) {
+            reject(new Error("IndexedDB недоступен"));
+            return;
+          }
+          const req = indexedDB.open(FS_DB_NAME, 1);
+          req.onupgradeneeded = () => {
+            const db = req.result;
+            if (!db.objectStoreNames.contains(FS_STORE_NAME)) {
+              db.createObjectStore(FS_STORE_NAME);
+            }
+          };
+          req.onsuccess = () => resolve(req.result);
+          req.onerror = () => reject(req.error);
+        });
+      }
+
+      async function saveDirectoryHandleToDb(handle) {
+        try {
+          const db = await openFsDb();
+          await new Promise((resolve, reject) => {
+            const tx = db.transaction(FS_STORE_NAME, "readwrite");
+            tx.objectStore(FS_STORE_NAME).put(handle, EXPORT_DIR_KEY);
+            tx.oncomplete = () => resolve();
+            tx.onerror = () => reject(tx.error);
+          });
+        } catch (_) {}
+      }
+
+      async function loadDirectoryHandleFromDb() {
+        try {
+          const db = await openFsDb();
+          return await new Promise((resolve, reject) => {
+            const tx = db.transaction(FS_STORE_NAME, "readonly");
+            const req = tx.objectStore(FS_STORE_NAME).get(EXPORT_DIR_KEY);
+            req.onsuccess = () => resolve(req.result || null);
+            req.onerror = () => reject(req.error);
+          });
+        } catch (_) {
+          return null;
+        }
+      }
+
+      const els = {
+        headerTitle: document.getElementById("headerTitle"),
+        syncStatusPill: document.getElementById("syncStatusPill"),
+        openRoomBtn: document.getElementById("openRoomBtn"),
+        openThemeBtn: document.getElementById("openThemeBtn"),
+        mainArea: document.getElementById("mainArea"),
+        projectSelect: document.getElementById("projectSelect"),
+        createProjectBtn: document.getElementById("createProjectBtn"),
+        renameProjectBtn: document.getElementById("renameProjectBtn"),
+        deleteProjectBtn: document.getElementById("deleteProjectBtn"),
+        openNewFolderBtn: document.getElementById("openNewFolderBtn"),
+        openNewFileBtn: document.getElementById("openNewFileBtn"),
+        uploadFilesBtn: document.getElementById("uploadFilesBtn"),
+        fileUploadInput: document.getElementById("fileUploadInput"),
+        fileSearchInput: document.getElementById("fileSearchInput"),
+        expandAllBtn: document.getElementById("expandAllBtn"),
+        collapseAllBtn: document.getElementById("collapseAllBtn"),
+        treeRootLabel: document.getElementById("treeRootLabel"),
+        treeStats: document.getElementById("treeStats"),
+        fileTreeContainer: document.getElementById("fileTreeContainer"),
+        selectedSaveFolderName: document.getElementById("selectedSaveFolderName"),
+        exportHtmlFolderBtn: document.getElementById("exportHtmlFolderBtn"),
+        exportHtmlDownloadBtn: document.getElementById("exportHtmlDownloadBtn"),
+        editorFilePath: document.getElementById("editorFilePath"),
+        editorDirtyBadge: document.getElementById("editorDirtyBadge"),
+        saveCodeBtn: document.getElementById("saveCodeBtn"),
+        clearCodeBtn: document.getElementById("clearCodeBtn"),
+        copyCodeBtn: document.getElementById("copyCodeBtn"),
+        deleteActiveFileBtn: document.getElementById("deleteActiveFileBtn"),
+        codeEditorTextarea: document.getElementById("codeEditorTextarea"),
+        refreshPreviewBtn: document.getElementById("refreshPreviewBtn"),
+        fullscreenPreviewBtn: document.getElementById("fullscreenPreviewBtn"),
+        exitFullscreenPreviewBtn: document.getElementById("exitFullscreenPreviewBtn"),
+        previewErrorBox: document.getElementById("previewErrorBox"),
+        previewStage: document.getElementById("previewStage"),
+        previewIframe: document.getElementById("previewIframe"),
+        sendToPartnerBtn: document.getElementById("sendToPartnerBtn"),
+        partnerEmptyState: document.getElementById("partnerEmptyState"),
+        partnerViewContainer: document.getElementById("partnerViewContainer"),
+        partnerBuildMeta: document.getElementById("partnerBuildMeta"),
+        reloadPartnerBtn: document.getElementById("reloadPartnerBtn"),
+        fullscreenPartnerBtn: document.getElementById("fullscreenPartnerBtn"),
+        exitFullscreenPartnerBtn: document.getElementById("exitFullscreenPartnerBtn"),
+        partnerStage: document.getElementById("partnerStage"),
+        partnerIframe: document.getElementById("partnerIframe"),
+        partnerReviewInput: document.getElementById("partnerReviewInput"),
+        submitReviewBtn: document.getElementById("submitReviewBtn"),
+        myReviewsList: document.getElementById("myReviewsList"),
+        reviewsCountBadge: document.getElementById("reviewsCountBadge"),
+        apkAppName: document.getElementById("apkAppName"),
+        apkPackageId: document.getElementById("apkPackageId"),
+        ghUsername: document.getElementById("ghUsername"),
+        ghRepo: document.getElementById("ghRepo"),
+        ghToken: document.getElementById("ghToken"),
+        generateWorkflowBtn: document.getElementById("generateWorkflowBtn"),
+        downloadWorkflowBtn: document.getElementById("downloadWorkflowBtn"),
+        triggerApkBuildBtn: document.getElementById("triggerApkBuildBtn"),
+        workflowPreviewArea: document.getElementById("workflowPreviewArea"),
+        apkBuildLog: document.getElementById("apkBuildLog"),
+        bottomRoomStrip: document.getElementById("bottomRoomStrip"),
+        bottomUserRoomText: document.getElementById("bottomUserRoomText"),
+        roomModal: document.getElementById("roomModal"),
+        pickUser1Btn: document.getElementById("pickUser1Btn"),
+        pickUser2Btn: document.getElementById("pickUser2Btn"),
+        modeCreateRoomBtn: document.getElementById("modeCreateRoomBtn"),
+        modeJoinRoomBtn: document.getElementById("modeJoinRoomBtn"),
+        createRoomBox: document.getElementById("createRoomBox"),
+        joinRoomBox: document.getElementById("joinRoomBox"),
+        generatedRoomKeyInput: document.getElementById("generatedRoomKeyInput"),
+        regenerateKeyBtn: document.getElementById("regenerateKeyBtn"),
+        joinRoomKeyInput: document.getElementById("joinRoomKeyInput"),
+        firebaseDbUrlInput: document.getElementById("firebaseDbUrlInput"),
+        applyRoomSettingsBtn: document.getElementById("applyRoomSettingsBtn"),
+        themeModal: document.getElementById("themeModal"),
+        customAccentInput: document.getElementById("customAccentInput"),
+        customAccent2Input: document.getElementById("customAccent2Input"),
+        gradSpeedRange: document.getElementById("gradSpeedRange"),
+        gradSpeedLabel: document.getElementById("gradSpeedLabel"),
+        gradToggleCheckbox: document.getElementById("gradToggleCheckbox"),
+        newFolderModal: document.getElementById("newFolderModal"),
+        newFolderNameInput: document.getElementById("newFolderNameInput"),
+        newFolderParentSelect: document.getElementById("newFolderParentSelect"),
+        confirmNewFolderBtn: document.getElementById("confirmNewFolderBtn"),
+        newFileModal: document.getElementById("newFileModal"),
+        newFileNameInput: document.getElementById("newFileNameInput"),
+        newFileFolderSelect: document.getElementById("newFileFolderSelect"),
+        newFileLocationLabel: document.getElementById("newFileLocationLabel"),
+        confirmNewFileBtn: document.getElementById("confirmNewFileBtn"),
+        toastContainer: document.getElementById("toastContainer")
+      };
+
+      function showToast(message) {
+        const div = document.createElement("div");
+        div.className = "toast";
+        div.textContent = message;
+        els.toastContainer.appendChild(div);
+        setTimeout(() => {
+          div.style.opacity = "0";
+          div.style.transition = "opacity 0.25s ease";
+          setTimeout(() => div.remove(), 260);
+        }, 2800);
+      }
+
+      function updateExportFolderUI() {
+        if (selectedExportDirHandle && selectedExportDirHandle.name) {
+          els.selectedSaveFolderName.textContent = `${selectedExportDirHandle.name}/`;
+        } else if (state.exportFolderName) {
+          els.selectedSaveFolderName.textContent = `${state.exportFolderName}/`;
+        } else if (!isMobileBrowserOrWebView() && "showDirectoryPicker" in window) {
+          els.selectedSaveFolderName.textContent = "не выбрана (нажмите «Выбрать папку»)";
+        } else {
+          els.selectedSaveFolderName.textContent = "папка загрузок телефона/браузера";
+        }
+      }
+
+      function persistState(broadcast = true) {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+          if (broadcast && channel) {
+            channel.postMessage({ type: "STATE_SYNC", payload: state });
+          }
+          if (broadcast && state.session.firebaseUrl && state.session.roomKey) {
+            syncToFirebase().catch(() => {});
+          }
+        } catch (err) {
+          showToast("Не удалось сохранить в локальное хранилище");
+        }
+      }
+
+      async function syncToFirebase() {
+        const baseUrl = state.session.firebaseUrl.trim().replace(/\/+$/, "");
+        const room = encodeURIComponent(state.session.roomKey.trim());
+        if (!baseUrl || !room) return;
+        const safePayload = {
+          updatedAt: Date.now(),
+          by: state.session.user,
+          submission: state.partnerSubmissions[state.session.roomKey] || null,
+          reviews: state.reviews.filter(r => r.roomKey === state.session.roomKey)
+        };
+        const res = await fetch(`${baseUrl}/rooms/${room}/shared.json`, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(safePayload)
+        });
+        if (res.ok) {
+          els.syncStatusPill.textContent = "Firebase OK";
+          els.syncStatusPill.classList.add("ok");
+        }
+      }
+
+      async function pullFromFirebase() {
+        const baseUrl = state.session.firebaseUrl.trim().replace(/\/+$/, "");
+        const room = encodeURIComponent(state.session.roomKey.trim());
+        if (!baseUrl || !room) return;
+        try {
+          const res = await fetch(`${baseUrl}/rooms/${room}/shared.json`);
+          if (!res.ok) return;
+          const data = await res.json();
+          if (!data) return;
+          if (data.submission) {
+            state.partnerSubmissions[state.session.roomKey] = data.submission;
+          }
+          if (Array.isArray(data.reviews)) {
+            const others = state.reviews.filter(r => r.roomKey !== state.session.roomKey);
+            state.reviews = [...others, ...data.reviews];
+          }
+          persistState(false);
+          renderPartnerSection();
+          els.syncStatusPill.textContent = "Firebase Sync";
+          els.syncStatusPill.classList.add("ok");
+        } catch (_) {}
+      }
+
+      if (channel) {
+        channel.onmessage = (ev) => {
+          if (ev.data && ev.data.type === "STATE_SYNC" && ev.data.payload) {
+            const incoming = ev.data.payload;
+            state.partnerSubmissions = incoming.partnerSubmissions || state.partnerSubmissions;
+            state.reviews = incoming.reviews || state.reviews;
+            persistState(false);
+            renderPartnerSection();
+          }
+        };
+      }
+
+      function getCurrentProject() {
+        return state.projects.find(p => p.id === state.activeProjectId) || state.projects[0];
+      }
+
+      function getFilePath(project, file) {
+        const parts = [];
+        let currFolderId = file.folderId;
+        const guard = new Set();
+        while (currFolderId && !guard.has(currFolderId)) {
+          guard.add(currFolderId);
+          const folder = project.folders.find(f => f.id === currFolderId);
+          if (!folder) break;
+          parts.unshift(folder.name);
+          currFolderId = folder.parentId;
+        }
+        parts.push(file.name);
+        return parts.join("/");
+      }
+
+      function getFolderPath(project, folderId) {
+        const parts = [];
+        let currId = folderId;
+        const guard = new Set();
+        while (currId && !guard.has(currId)) {
+          guard.add(currId);
+          const folder = project.folders.find(f => f.id === currId);
+          if (!folder) break;
+          parts.unshift(folder.name);
+          currId = folder.parentId;
+        }
+        return parts.join("/");
+      }
+
+      function applyTheme() {
+        const { preset, accent, accent2, gradSpeed, gradEnabled } = state.theme;
+        document.body.setAttribute("data-theme", preset || "midnight");
+        document.body.style.setProperty("--accent", accent || "#38bdf8");
+        document.body.style.setProperty("--accent-2", accent2 || "#818cf8");
+        document.body.style.setProperty("--grad-speed", `${gradSpeed || 14}s`);
+        document.body.classList.toggle("gradient-animated", Boolean(gradEnabled));
+        els.customAccentInput.value = accent || "#38bdf8";
+        els.customAccent2Input.value = accent2 || "#818cf8";
+        els.gradSpeedRange.value = String(gradSpeed || 14);
+        els.gradSpeedLabel.textContent = `${gradSpeed || 14}s`;
+        els.gradToggleCheckbox.checked = Boolean(gradEnabled);
+      }
+
+      function updateRoomUI() {
+        const roomLabel = state.session.hasConfiguredRoom ? state.session.roomKey : "не выбрана";
+        els.bottomUserRoomText.textContent = `${state.session.user} • Комната: ${roomLabel}`;
+        if (!state.session.firebaseUrl) {
+          els.syncStatusPill.textContent = state.session.hasConfiguredRoom ? state.session.roomKey : "Локально";
+          els.syncStatusPill.classList.remove("ok");
+        }
+      }
+
+      function switchTab(tabName) {
+        document.querySelectorAll(".nav-tab").forEach(btn => {
+          const active = btn.dataset.tab === tabName;
+          btn.classList.toggle("active", active);
+          btn.setAttribute("aria-selected", String(active));
+        });
+        document.querySelectorAll(".view-panel").forEach(panel => {
+          panel.classList.toggle("active", panel.id === `panel-${tabName}`);
+        });
+        els.mainArea.scrollTop = 0;
+        if (tabName === "preview") {
+          buildPreview();
+        } else if (tabName === "partner") {
+          renderPartnerSection();
+        } else if (tabName === "apk") {
+          renderApkSection();
+        }
+      }
+
+      document.querySelectorAll(".nav-tab").forEach(btn => {
+        btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+      });
+
+      function getFocusable(container) {
+        return Array.from(container.querySelectorAll('button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'))
+          .filter(el => !el.disabled && el.offsetParent !== null);
+      }
+
+      function openModal(modalId) {
+        const modal = document.getElementById(modalId);
+        if (!modal) return;
+        lastFocusedElement = document.activeElement;
+        modal.classList.add("open");
+        activeModalId = modalId;
+        const focusables = getFocusable(modal);
+        if (focusables.length) focusables[0].focus();
+      }
+
+      function closeModal(modalId) {
+        const targetId = modalId || activeModalId;
+        if (!targetId) return;
+        const modal = document.getElementById(targetId);
+        if (modal) modal.classList.remove("open");
+        if (activeModalId === targetId) activeModalId = null;
+        if (lastFocusedElement && typeof lastFocusedElement.focus === "function") {
+          lastFocusedElement.focus();
+        }
+      }
+
+      document.querySelectorAll("[data-close-modal]").forEach(btn => {
+        btn.addEventListener("click", () => closeModal(btn.dataset.closeModal));
+      });
+
+      document.querySelectorAll(".modal-backdrop").forEach(backdrop => {
+        backdrop.addEventListener("click", (e) => {
+          if (e.target === backdrop) closeModal(backdrop.id);
+        });
+      });
+
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") {
+          if (els.previewStage.classList.contains("fullscreen-mode")) {
+            els.previewStage.classList.remove("fullscreen-mode");
+            return;
+          }
+          if (els.partnerStage.classList.contains("fullscreen-mode")) {
+            els.partnerStage.classList.remove("fullscreen-mode");
+            return;
+          }
+          if (activeModalId) {
+            e.preventDefault();
+            closeModal(activeModalId);
+          }
+          return;
+        }
+        if (e.key === "Tab" && activeModalId) {
+          const modal = document.getElementById(activeModalId);
+          const focusables = getFocusable(modal);
+          if (!focusables.length) return;
+          const first = focusables[0];
+          const last = focusables[focusables.length - 1];
+          if (e.shiftKey && document.activeElement === first) {
+            e.preventDefault();
+            last.focus();
+          } else if (!e.shiftKey && document.activeElement === last) {
+            e.preventDefault();
+            first.focus();
+          }
+        }
+      });
+
+      let draftUser = state.session.user;
+      let draftRoomMode = "create";
+
+      function syncRoomModalControls() {
+        els.pickUser1Btn.classList.toggle("btn-primary", draftUser === "Пользователь 1");
+        els.pickUser2Btn.classList.toggle("btn-primary", draftUser === "Пользователь 2");
+        els.modeCreateRoomBtn.classList.toggle("btn-primary", draftRoomMode === "create");
+        els.modeJoinRoomBtn.classList.toggle("btn-primary", draftRoomMode === "join");
+        els.createRoomBox.style.display = draftRoomMode === "create" ? "block" : "none";
+        els.joinRoomBox.style.display = draftRoomMode === "join" ? "block" : "none";
+      }
+
+      function openRoomModal() {
+        draftUser = state.session.user;
+        els.generatedRoomKeyInput.value = state.session.roomKey || generateRoomKey();
+        els.joinRoomKeyInput.value = state.session.roomKey || "";
+        els.firebaseDbUrlInput.value = state.session.firebaseUrl || "";
+        syncRoomModalControls();
+        openModal("roomModal");
+      }
+
+      els.openRoomBtn.addEventListener("click", openRoomModal);
+      els.bottomRoomStrip.addEventListener("click", openRoomModal);
+
+      els.pickUser1Btn.addEventListener("click", () => { draftUser = "Пользователь 1"; syncRoomModalControls(); });
+      els.pickUser2Btn.addEventListener("click", () => { draftUser = "Пользователь 2"; syncRoomModalControls(); });
+      els.modeCreateRoomBtn.addEventListener("click", () => {
+        draftRoomMode = "create";
+        if (!els.generatedRoomKeyInput.value) els.generatedRoomKeyInput.value = generateRoomKey();
+        syncRoomModalControls();
+      });
+      els.modeJoinRoomBtn.addEventListener("click", () => { draftRoomMode = "join"; syncRoomModalControls(); });
+      els.regenerateKeyBtn.addEventListener("click", () => {
+        els.generatedRoomKeyInput.value = generateRoomKey();
+      });
+
+      els.applyRoomSettingsBtn.addEventListener("click", () => {
+        const chosenKey = draftRoomMode === "create"
+          ? els.generatedRoomKeyInput.value.trim()
+          : els.joinRoomKeyInput.value.trim().toUpperCase();
+        if (!chosenKey) {
+          showToast("Укажите ключ комнаты");
+          return;
+        }
+        state.session.user = draftUser;
+        state.session.roomKey = chosenKey;
+        state.session.firebaseUrl = els.firebaseDbUrlInput.value.trim();
+        state.session.hasConfiguredRoom = true;
+        persistState(true);
+        updateRoomUI();
+        renderPartnerSection();
+        closeModal("roomModal");
+        showToast(`Профиль: ${draftUser}, комната ${chosenKey}`);
+        if (state.session.firebaseUrl) {
+          pullFromFirebase();
+        }
+      });
+
+      els.openThemeBtn.addEventListener("click", () => {
+        applyTheme();
+        openModal("themeModal");
+      });
+
+      document.querySelectorAll("[data-theme-choice]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const preset = btn.dataset.themeChoice;
+          const paletteMap = {
+            midnight: ["#38bdf8", "#818cf8"],
+            obsidian: ["#a78bfa", "#ec4899"],
+            emerald: ["#34d399", "#2dd4bf"],
+            aurora: ["#22d3ee", "#c084fc"],
+            sunset: ["#fb7185", "#fbbf24"]
+          };
+          state.theme.preset = preset;
+          if (paletteMap[preset]) {
+            state.theme.accent = paletteMap[preset][0];
+            state.theme.accent2 = paletteMap[preset][1];
+          }
+          applyTheme();
+          persistState(false);
+        });
+      });
+
+      els.customAccentInput.addEventListener("input", () => {
+        state.theme.accent = els.customAccentInput.value;
+        applyTheme();
+        persistState(false);
+      });
+
+      els.customAccent2Input.addEventListener("input", () => {
+        state.theme.accent2 = els.customAccent2Input.value;
+        applyTheme();
+        persistState(false);
+      });
+
+      els.gradSpeedRange.addEventListener("input", () => {
+        state.theme.gradSpeed = Number(els.gradSpeedRange.value);
+        applyTheme();
+        persistState(false);
+      });
+
+      els.gradToggleCheckbox.addEventListener("change", () => {
+        state.theme.gradEnabled = els.gradToggleCheckbox.checked;
+        applyTheme();
+        persistState(false);
+      });
+
+      function renderProjectsBar() {
+        const current = getCurrentProject();
+        els.projectSelect.innerHTML = "";
+        state.projects.forEach(proj => {
+          const opt = document.createElement("option");
+          opt.value = proj.id;
+          opt.textContent = proj.name;
+          opt.selected = proj.id === current.id;
+          els.projectSelect.appendChild(opt);
+        });
+        els.headerTitle.textContent = current.name;
+        els.treeRootLabel.textContent = `📁 ${current.name}`;
+      }
+
+      els.projectSelect.addEventListener("change", () => {
+        const nextProj = state.projects.find(p => p.id === els.projectSelect.value);
+        if (!nextProj) return;
+        state.activeProjectId = nextProj.id;
+        state.activeFileId = nextProj.files[0] ? nextProj.files[0].id : null;
+        state.selectedFolderId = null;
+        isDirty = false;
+        persistState(false);
+        renderAll();
+      });
+
+      els.createProjectBtn.addEventListener("click", () => {
+        const name = prompt("Название нового проекта:", `Проект ${state.projects.length + 1}`);
+        if (!name || !name.trim()) return;
+        const proj = createStarterProject(name.trim());
+        state.projects.push(proj);
+        state.activeProjectId = proj.id;
+        state.activeFileId = proj.files[0].id;
+        state.selectedFolderId = null;
+        isDirty = false;
+        persistState(false);
+        renderAll();
+        showToast(`Создан проект «${proj.name}»`);
+      });
+
+      els.renameProjectBtn.addEventListener("click", () => {
+        const proj = getCurrentProject();
+        const nextName = prompt("Новое название проекта:", proj.name);
+        if (!nextName || !nextName.trim()) return;
+        proj.name = nextName.trim();
+        persistState(false);
+        renderAll();
+        showToast("Название проекта обновлено");
+      });
+
+      els.deleteProjectBtn.addEventListener("click", () => {
+        if (state.projects.length <= 1) {
+          showToast("Нельзя удалить единственный проект");
+          return;
+        }
+        const proj = getCurrentProject();
+        if (!confirm(`Удалить проект «${proj.name}» и все его файлы?`)) return;
+        state.projects = state.projects.filter(p => p.id !== proj.id);
+        state.activeProjectId = state.projects[0].id;
+        state.activeFileId = state.projects[0].files[0] ? state.projects[0].files[0].id : null;
+        state.selectedFolderId = null;
+        isDirty = false;
+        persistState(false);
+        renderAll();
+        showToast("Проект удалён");
+      });
+
+      function renderFileTree() {
+        const proj = getCurrentProject();
+        const query = state.searchQuery.trim().toLowerCase();
+        els.fileTreeContainer.innerHTML = "";
+
+        const matchesSearch = (name, fullPath) => {
+          if (!query) return true;
+          return name.toLowerCase().includes(query) || fullPath.toLowerCase().includes(query);
+        };
+
+        function buildFolderList(parentId) {
+          const ul = document.createElement("ul");
+          ul.className = "tree-list";
+          if (parentId !== null) {
+            ul.className = "tree-children";
+            const parentFolder = proj.folders.find(f => f.id === parentId);
+            if (parentFolder && !parentFolder.expanded && !query) {
+              ul.classList.add("collapsed");
+            }
+          }
+
+          const childFolders = proj.folders.filter(f => (f.parentId || null) === parentId);
+          const childFiles = proj.files.filter(f => (f.folderId || null) === parentId);
+
+          childFolders.forEach(folder => {
+            const fPath = getFolderPath(proj, folder.id);
+            const subFiles = proj.files.filter(f => getFilePath(proj, f).startsWith(fPath + "/"));
+            const hasMatchingDescendant = subFiles.some(sf => matchesSearch(sf.name, getFilePath(proj, sf)));
+            if (query && !matchesSearch(folder.name, fPath) && !hasMatchingDescendant) return;
+
+            const li = document.createElement("li");
+            const row = document.createElement("div");
+            row.className = "tree-node";
+            if (state.selectedFolderId === folder.id) {
+              row.style.outline = "1px solid var(--accent)";
+            }
+
+            const main = document.createElement("div");
+            main.className = "tree-node-main";
+            const arrow = folder.expanded || query ? "▾" : "▸";
+            main.innerHTML = `<span style="width:12px;display:inline-block;">${arrow}</span><span>📁</span><span>${escapeHtml(folder.name)}</span>`;
+
+            row.addEventListener("click", (e) => {
+              e.stopPropagation();
+              folder.expanded = !folder.expanded;
+              state.selectedFolderId = folder.id;
+              persistState(false);
+              renderFileTree();
+            });
+
+            const delBtn = document.createElement("button");
+            delBtn.type = "button";
+            delBtn.className = "btn btn-danger btn-sm";
+            delBtn.textContent = "✕";
+            delBtn.title = "Удалить папку";
+            delBtn.addEventListener("click", (e) => {
+              e.stopPropagation();
+              deleteFolderRecursive(proj, folder.id);
+            });
+
+            row.appendChild(main);
+            row.appendChild(delBtn);
+            li.appendChild(row);
+            li.appendChild(buildFolderList(folder.id));
+            ul.appendChild(li);
+          });
+
+          childFiles.forEach(file => {
+            const fullPath = getFilePath(proj, file);
+            if (!matchesSearch(file.name, fullPath)) return;
+
+            const li = document.createElement("li");
+            const row = document.createElement("div");
+            row.className = "tree-node" + (state.activeFileId === file.id ? " active-file" : "");
+
+            const main = document.createElement("div");
+            main.className = "tree-node-main";
+            main.innerHTML = `<span style="width:12px;"></span><span>📄</span><span>${escapeHtml(file.name)}</span>`;
+
+            row.addEventListener("click", (e) => {
+              e.stopPropagation();
+              openFileInEditor(file.id);
+            });
+
+            const delBtn = document.createElement("button");
+            delBtn.type = "button";
+            delBtn.className = "btn btn-danger btn-sm";
+            delBtn.textContent = "✕";
+            delBtn.title = "Удалить файл";
+            delBtn.addEventListener("click", (e) => {
+              e.stopPropagation();
+              deleteFileById(proj, file.id);
+            });
+
+            row.appendChild(main);
+            row.appendChild(delBtn);
+            li.appendChild(row);
+            ul.appendChild(li);
+          });
+
+          return ul;
+        }
+
+        const treeDom = buildFolderList(null);
+        if (!treeDom.children.length) {
+          const emptyLi = document.createElement("li");
+          emptyLi.style.padding = "10px";
+          emptyLi.style.color = "var(--text-secondary)";
+          emptyLi.style.fontSize = "0.84rem";
+          emptyLi.textContent = query ? "Ничего не найдено по запросу." : "Проект пуст. Создайте папку, файл или загрузите файлы.";
+          treeDom.appendChild(emptyLi);
+        }
+        els.fileTreeContainer.appendChild(treeDom);
+        els.treeStats.textContent = `${proj.folders.length} пап. • ${proj.files.length} файл.`;
+      }
+
+      function deleteFolderRecursive(proj, folderId) {
+        const folder = proj.folders.find(f => f.id === folderId);
+        if (!folder) return;
+        if (!confirm(`Удалить папку «${folder.name}» и всё её содержимое?`)) return;
+
+        const toRemoveFolders = new Set([folderId]);
+        let added = true;
+        while (added) {
+          added = false;
+          proj.folders.forEach(f => {
+            if (f.parentId && toRemoveFolders.has(f.parentId) && !toRemoveFolders.has(f.id)) {
+              toRemoveFolders.add(f.id);
+              added = true;
+            }
+          });
+        }
+
+        proj.files = proj.files.filter(file => !file.folderId || !toRemoveFolders.has(file.folderId));
+        proj.folders = proj.folders.filter(f => !toRemoveFolders.has(f.id));
+        if (state.selectedFolderId && toRemoveFolders.has(state.selectedFolderId)) {
+          state.selectedFolderId = null;
+        }
+        if (!proj.files.some(f => f.id === state.activeFileId)) {
+          state.activeFileId = proj.files[0] ? proj.files[0].id : null;
+        }
+        persistState(false);
+        renderAll();
+        showToast(`Папка «${folder.name}» удалена`);
+      }
+
+      function deleteFileById(proj, fileId) {
+        const file = proj.files.find(f => f.id === fileId);
+        if (!file) return;
+        if (!confirm(`Удалить файл «${file.name}»?`)) return;
+        proj.files = proj.files.filter(f => f.id !== fileId);
+        if (state.activeFileId === fileId) {
+          state.activeFileId = proj.files[0] ? proj.files[0].id : null;
+          isDirty = false;
+        }
+        persistState(false);
+        renderAll();
+        showToast(`Файл «${file.name}» удалён`);
+      }
+
+      els.fileSearchInput.addEventListener("input", () => {
+        state.searchQuery = els.fileSearchInput.value;
+        renderFileTree();
+      });
+
+      els.expandAllBtn.addEventListener("click", () => {
+        const proj = getCurrentProject();
+        proj.folders.forEach(f => { f.expanded = true; });
+        persistState(false);
+        renderFileTree();
+      });
+
+      els.collapseAllBtn.addEventListener("click", () => {
+        const proj = getCurrentProject();
+        proj.folders.forEach(f => { f.expanded = false; });
+        persistState(false);
+        renderFileTree();
+      });
+
+      function populateFolderSelect(selectEl, includeRootLabel = "В корне проекта") {
+        const proj = getCurrentProject();
+        selectEl.innerHTML = "";
+        const rootOpt = document.createElement("option");
+        rootOpt.value = "";
+        rootOpt.textContent = includeRootLabel;
+        selectEl.appendChild(rootOpt);
+        proj.folders.forEach(f => {
+          const opt = document.createElement("option");
+          opt.value = f.id;
+          opt.textContent = getFolderPath(proj, f.id);
+          selectEl.appendChild(opt);
+        });
+      }
+
+      els.openNewFolderBtn.addEventListener("click", () => {
+        els.newFolderNameInput.value = "";
+        populateFolderSelect(els.newFolderParentSelect);
+        els.newFolderParentSelect.value = state.selectedFolderId || "";
+        openModal("newFolderModal");
+      });
+
+      document.querySelectorAll("#folderChipsRow .chip-btn").forEach(chip => {
+        chip.addEventListener("click", () => {
+          els.newFolderNameInput.value = chip.dataset.chip;
+          els.newFolderNameInput.focus();
+        });
+      });
+
+      els.confirmNewFolderBtn.addEventListener("click", () => {
+        const name = els.newFolderNameInput.value.trim().replace(/[\/]+/g, "");
+        if (!name) {
+          showToast("Введите имя папки");
+          return;
+        }
+        const proj = getCurrentProject();
+        const parentId = els.newFolderParentSelect.value || null;
+        const exists = proj.folders.some(f => f.name.toLowerCase() === name.toLowerCase() && (f.parentId || null) === parentId);
+        if (exists) {
+          showToast("Папка с таким именем уже существует в этом месте");
+          return;
+        }
+        const newFolder = { id: uid("fld"), name, parentId, expanded: true };
+        proj.folders.push(newFolder);
+        state.selectedFolderId = newFolder.id;
+        persistState(false);
+        renderFileTree();
+        closeModal("newFolderModal");
+        showToast(`Папка «${name}» создана`);
+      });
+
+      els.openNewFileBtn.addEventListener("click", () => {
+        const proj = getCurrentProject();
+        els.newFileNameInput.value = "";
+        populateFolderSelect(els.newFileFolderSelect);
+        els.newFileFolderSelect.value = state.selectedFolderId || "";
+        const folderLabel = state.selectedFolderId ? getFolderPath(proj, state.selectedFolderId) : "В корне проекта";
+        els.newFileLocationLabel.textContent = `Расположение: ${folderLabel}`;
+        openModal("newFileModal");
+      });
+
+      els.newFileFolderSelect.addEventListener("change", () => {
+        const proj = getCurrentProject();
+        els.newFileLocationLabel.textContent = `Расположение: ${
+          els.newFileFolderSelect.value ? getFolderPath(proj, els.newFileFolderSelect.value) : "В корне проекта"
+        }`;
+      });
+
+      document.querySelectorAll("#fileChipsRow .chip-btn").forEach(chip => {
+        chip.addEventListener("click", () => {
+          els.newFileNameInput.value = chip.dataset.chip;
+          els.newFileNameInput.focus();
+        });
+      });
+
+      els.confirmNewFileBtn.addEventListener("click", () => {
+        const name = els.newFileNameInput.value.trim().replace(/[\/]+/g, "");
+        if (!name) {
+          showToast("Введите имя файла");
+          return;
+        }
+        const proj = getCurrentProject();
+        const folderId = els.newFileFolderSelect.value || null;
+        const existing = proj.files.find(f => f.name.toLowerCase() === name.toLowerCase() && (f.folderId || null) === folderId);
+        if (existing) {
+          state.activeFileId = existing.id;
+          persistState(false);
+          renderAll();
+          closeModal("newFileModal");
+          switchTab("code");
+          return;
+        }
+        const newFile = { id: uid("file"), name, folderId, content: "" };
+        proj.files.push(newFile);
+        state.activeFileId = newFile.id;
+        isDirty = false;
+        persistState(false);
+        renderAll();
+        closeModal("newFileModal");
+        switchTab("code");
+        showToast(`Файл «${name}» создан`);
+      });
+
+      els.uploadFilesBtn.addEventListener("click", () => {
+        els.fileUploadInput.value = "";
+        els.fileUploadInput.click();
+      });
+
+      function readFileAsDataUrl(file) {
+        return new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = () => resolve(String(reader.result || ""));
+          reader.onerror = () => reject(reader.error);
+          reader.readAsDataURL(file);
+        });
+      }
+
+      els.fileUploadInput.addEventListener("change", async () => {
+        const fileList = Array.from(els.fileUploadInput.files || []);
+        if (!fileList.length) return;
+        const proj = getCurrentProject();
+        const targetFolderId = state.selectedFolderId || null;
+        let count = 0;
+
+        for (const f of fileList) {
+          try {
+            const isBinary = /\.(png|jpe?g|gif|webp|ico|mp3|wav|ogg|mp4|webm|woff2?|ttf|otf)$/i.test(f.name);
+            const content = isBinary ? await readFileAsDataUrl(f) : await f.text();
+            const existing = proj.files.find(item => item.name === f.name && (item.folderId || null) === targetFolderId);
+            if (existing) {
+              existing.content = content;
+            } else {
+              proj.files.push({ id: uid("file"), name: f.name, folderId: targetFolderId, content });
+            }
+            count += 1;
+          } catch (_) {
+            showToast(`Не удалось прочитать ${f.name}`);
+          }
+        }
+        if (count > 0) {
+          persistState(false);
+          renderFileTree();
+          showToast(`Загружено файлов: ${count}`);
+        }
+      });
+
+      function openFileInEditor(fileId) {
+        const proj = getCurrentProject();
+        const file = proj.files.find(f => f.id === fileId);
+        state.activeFileId = file ? file.id : null;
+        isDirty = false;
+        persistState(false);
+        renderEditor();
+        renderFileTree();
+        switchTab("code");
+      }
+
+      function renderEditor() {
+        const proj = getCurrentProject();
+        const file = proj.files.find(f => f.id === state.activeFileId);
+        if (!file) {
+          els.editorFilePath.textContent = "Файл не выбран";
+          els.codeEditorTextarea.value = "";
+          els.codeEditorTextarea.disabled = true;
+          els.editorDirtyBadge.textContent = "";
+          return;
+        }
+        els.codeEditorTextarea.disabled = false;
+        els.editorFilePath.textContent = `${proj.name} / ${getFilePath(proj, file)}`;
+        els.codeEditorTextarea.value = file.content;
+        els.editorDirtyBadge.textContent = isDirty ? "• Не сохранено" : "";
+      }
+
+      els.codeEditorTextarea.addEventListener("input", () => {
+        isDirty = true;
+        els.editorDirtyBadge.textContent = "• Не сохранено";
+      });
+
+      function saveActiveFile() {
+        const proj = getCurrentProject();
+        const file = proj.files.find(f => f.id === state.activeFileId);
+        if (!file) {
+          showToast("Нет активного файла для сохранения");
+          return false;
+        }
+        file.content = els.codeEditorTextarea.value;
+        isDirty = false;
+        els.editorDirtyBadge.textContent = "";
+        persistState(false);
+        showToast(`Сохранено: ${file.name}`);
+        return true;
+      }
+
+      els.saveCodeBtn.addEventListener("click", saveActiveFile);
+
+      els.clearCodeBtn.addEventListener("click", () => {
+        const proj = getCurrentProject();
+        const file = proj.files.find(f => f.id === state.activeFileId);
+        if (!file) return;
+        if (!confirm(`Полностью очистить содержимое файла «${file.name}»?`)) return;
+        els.codeEditorTextarea.value = "";
+        file.content = "";
+        isDirty = false;
+        els.editorDirtyBadge.textContent = "";
+        persistState(false);
+        showToast("Файл полностью очищен");
+      });
+
+      els.copyCodeBtn.addEventListener("click", async () => {
+        try {
+          await navigator.clipboard.writeText(els.codeEditorTextarea.value);
+          showToast("Код скопирован в буфер обмена");
+        } catch (_) {
+          els.codeEditorTextarea.select();
+          document.execCommand("copy");
+          showToast("Код скопирован");
+        }
+      });
+
+      els.deleteActiveFileBtn.addEventListener("click", () => {
+        const proj = getCurrentProject();
+        if (!state.activeFileId) return;
+        deleteFileById(proj, state.activeFileId);
+        renderEditor();
+      });
+
+      function buildBundledHtml(proj) {
+        if (!proj.files.length) {
+          return { error: "В проекте нет файлов для сборки превью.", html: "" };
+        }
+        const fileMap = new Map();
+        proj.files.forEach(f => {
+          fileMap.set(getFilePath(proj, f), f.content);
+        });
+
+        const htmlKey = Array.from(fileMap.keys()).find(k => k.toLowerCase().endsWith("index.html"))
+          || Array.from(fileMap.keys()).find(k => k.toLowerCase().endsWith(".html"));
+
+        if (!htmlKey) {
+          return { error: "Не найден HTML-файл (например, index.html). Создайте index.html в проекте.", html: "" };
+        }
+
+        let html = fileMap.get(htmlKey);
+        const baseDir = htmlKey.includes("/") ? htmlKey.slice(0, htmlKey.lastIndexOf("/") + 1) : "";
+
+        function resolvePath(rel) {
+          const clean = rel.trim().replace(/^\.\//, "");
+          const combined = (baseDir + clean).replace(/\/+/g, "/");
+          if (fileMap.has(combined)) return combined;
+          if (fileMap.has(clean)) return clean;
+          return null;
+        }
+
+        html = html.replace(/<link[^>]*href=["']([^"']+)["'][^>]*>/gi, (fullMatch, href) => {
+          if (/^(https?:|data:|blob:|\/\/)/i.test(href)) return fullMatch;
+          const resolved = resolvePath(href);
+          if (!resolved) {
+            return fullMatch + "
+<script>console.warn("Файл стилей не найден в проекте: " + escapeJs(href) + "");<" + "/script>";
+          }
+          return "<style data-source="" + escapeHtml(resolved) + "">
+" + fileMap.get(resolved) + "
+</style>";
+        });
+
+        html = html.replace(/<script([^>]*)src=["']([^"']+)["']([^>]*)><\/script>/gi, (fullMatch, before, src, after) => {
+          if (/^(https?:|data:|blob:|\/\/)/i.test(src)) return fullMatch;
+          const resolved = resolvePath(src);
+          if (!resolved) {
+            return "<script>console.error("Скрипт не найден в проекте: " + escapeJs(src) + "");<" + "/script>";
+          }
+          const jsCode = fileMap.get(resolved);
+          return "<script" + before + after + " data-source="" + escapeHtml(resolved) + "">
+try {
+" + jsCode + "
+} catch (err) {
+  console.error("Ошибка в " + escapeJs(resolved) + ":", err);
+}
+<" + "/script>";
+        });
+
+        html = html.replace(/src=["']([^"']+)["']/gi, (fullMatch, src) => {
+          if (/^(https?:|data:|blob:|\/\/)/i.test(src)) return fullMatch;
+          const resolved = resolvePath(src);
+          if (resolved && String(fileMap.get(resolved)).startsWith("data:")) {
+            return `src="${fileMap.get(resolved)}"`;
+          }
+          return fullMatch;
+        });
+
+        const errorBridge = "<script>
+" +
+          "  window.addEventListener("error", function(ev) {
+" +
+          "    parent.postMessage({ type: "PREVIEW_ERROR", message: ev.message + (ev.filename ? " (" + ev.filename + ":" + ev.lineno + ")" : "") }, "*");
+" +
+          "  });
+" +
+          "  window.addEventListener("unhandledrejection", function(ev) {
+" +
+          "    parent.postMessage({ type: "PREVIEW_ERROR", message: "Unhandled Promise: " + (ev.reason && ev.reason.message ? ev.reason.message : String(ev.reason)) }, "*");
+" +
+          "  });
+" +
+          "<" + "/script>";
+
+        if (/<\/head>/i.test(html)) {
+          html = html.replace(/<\/head>/i, errorBridge + "
+</head>");
+        } else {
+          html = errorBridge + "
+" + html;
+        }
+
+        return { error: "", html };
+      }
+
+      function buildPreview() {
+        if (isDirty) {
+          saveActiveFile();
+        }
+        const proj = getCurrentProject();
+        els.previewErrorBox.style.display = "none";
+        els.previewErrorBox.textContent = "";
+
+        const { error, html } = buildBundledHtml(proj);
+        if (error) {
+          els.previewErrorBox.textContent = `Ошибка сборки превью: ${error}`;
+          els.previewErrorBox.style.display = "block";
+          els.previewIframe.srcdoc = "";
+          return;
+        }
+        els.previewIframe.srcdoc = html;
+      }
+
+      window.addEventListener("message", (event) => {
+        if (event.data && event.data.type === "PREVIEW_ERROR") {
+          els.previewErrorBox.textContent = `Ошибка выполнения в превью: ${event.data.message}`;
+          els.previewErrorBox.style.display = "block";
+        }
+      });
+
+      els.refreshPreviewBtn.addEventListener("click", buildPreview);
+      els.fullscreenPreviewBtn.addEventListener("click", () => {
+        buildPreview();
+        els.previewStage.classList.add("fullscreen-mode");
+      });
+      els.exitFullscreenPreviewBtn.addEventListener("click", () => {
+        els.previewStage.classList.remove("fullscreen-mode");
+      });
+
+      function generateStandaloneHtml(proj) {
+        const snapshot = {
+          exportedAt: new Date().toISOString(),
+          projectName: proj.name,
+          folders: proj.folders,
+          files: proj.files
+        };
+        const { html: previewHtml, error } = buildBundledHtml(proj);
+        const embeddedPayload = JSON.stringify(snapshot).replace(/<\/script>/gi, "<\/script>");
+        const bodyContent = error
+          ? `<pre style="padding:16px;font-family:monospace;">${escapeHtml(error)}</pre>`
+          : previewHtml;
+
+        return "<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>" + escapeHtml(proj.name) + "</title>
+</head>
+<body>
+" + bodyContent + "
+<script id="coderoom-project-snapshot" type="application/json">" + embeddedPayload + "<" + "/script>
+</body>
+</html>";
+      }
+
+      function getSafeHtmlFileName(proj) {
+        const safeName = proj.name
+          .trim()
+          .replace(/[^a-zA-Z0-9а-яА-ЯёЁ_-]+/g, "_")
+          .replace(/^_+|_+$/g, "");
+        return `${safeName || "project"}.html`;
+      }
+
+      function triggerBrowserDownload(content, fileName, mimeType = "text/html;charset=utf-8") {
+        const blob = new Blob([content], { type: mimeType });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = fileName;
+        a.rel = "noopener";
+        a.style.display = "none";
+        document.body.appendChild(a);
+        a.click();
+        setTimeout(() => {
+          a.remove();
+          URL.revokeObjectURL(url);
+        }, 2500);
+      }
+
+      async function ensureDirectoryWritePermission(dirHandle) {
+        if (!dirHandle || typeof dirHandle.queryPermission !== "function") return false;
+        let status = await dirHandle.queryPermission({ mode: "readwrite" });
+        if (status === "granted") return true;
+        if (typeof dirHandle.requestPermission === "function") {
+          status = await dirHandle.requestPermission({ mode: "readwrite" });
+          return status === "granted";
+        }
+        return false;
+      }
+
+      els.exportHtmlFolderBtn.addEventListener("click", async () => {
+        if (isMobileBrowserOrWebView() || !("showDirectoryPicker" in window)) {
+          selectedExportDirHandle = null;
+          state.exportFolderName = "Загрузки";
+          persistState(false);
+          updateExportFolderUI();
+          showToast("На телефоне используется папка «Загрузки» — нажмите «Скачать»");
+          return;
+        }
+
+        try {
+          const handle = await window.showDirectoryPicker({ mode: "readwrite" });
+          selectedExportDirHandle = handle;
+          state.exportFolderName = handle.name || "Выбранная папка";
+          persistState(false);
+          await saveDirectoryHandleToDb(handle);
+          updateExportFolderUI();
+          showToast(`Выбрана папка: ${handle.name}/`);
+        } catch (err) {
+          if (err && err.name === "AbortError") {
+            showToast("Выбор папки отменён");
+          } else {
+            selectedExportDirHandle = null;
+            state.exportFolderName = "Загрузки";
+            persistState(false);
+            updateExportFolderUI();
+            showToast("Выбор папки недоступен — файл будет скачан в «Загрузки»");
+          }
+        }
+      });
+
+      els.exportHtmlDownloadBtn.addEventListener("click", async () => {
+        if (isDirty) saveActiveFile();
+        const proj = getCurrentProject();
+        const htmlContent = generateStandaloneHtml(proj);
+        const fileName = getSafeHtmlFileName(proj);
+
+        if (!isMobileBrowserOrWebView() && selectedExportDirHandle) {
+          try {
+            const hasPerm = await ensureDirectoryWritePermission(selectedExportDirHandle);
+            if (hasPerm) {
+              const fileHandle = await selectedExportDirHandle.getFileHandle(fileName, { create: true });
+              const writable = await fileHandle.createWritable();
+              await writable.write(htmlContent);
+              await writable.close();
+              showToast(`Сохранено в папку «${selectedExportDirHandle.name}»: ${fileName}`);
+              return;
+            }
+          } catch (err) {
+            if (err && err.name === "AbortError") {
+              showToast("Сохранение отменено");
+              return;
+            }
+          }
+        }
+
+        try {
+          triggerBrowserDownload(htmlContent, fileName, "text/html;charset=utf-8");
+          showToast(`Файл ${fileName} загружен в «Загрузки»`);
+        } catch (_) {
+          showToast("Не удалось скачать файл");
+        }
+      });
+
+      els.sendToPartnerBtn.addEventListener("click", () => {
+        if (isDirty) saveActiveFile();
+        const proj = getCurrentProject();
+        const bundled = buildBundledHtml(proj);
+        if (bundled.error) {
+          showToast(`Нельзя отправить: ${bundled.error}`);
+          return;
+        }
+        const roomKey = state.session.roomKey;
+        state.partnerSubmissions[roomKey] = {
+          projectName: proj.name,
+          sender: state.session.user,
+          sentAt: new Date().toLocaleString("ru-RU"),
+          html: bundled.html
+        };
+        persistState(true);
+        renderPartnerSection();
+        showToast(`Сборка «${proj.name}» отправлена партнёру в комнату ${roomKey}`);
+      });
+
+      function renderPartnerSection() {
+        const roomKey = state.session.roomKey;
+        const sub = state.partnerSubmissions[roomKey];
+
+        if (!sub || !sub.html) {
+          els.partnerEmptyState.style.display = "block";
+          els.partnerViewContainer.style.display = "none";
+        } else {
+          els.partnerEmptyState.style.display = "none";
+          els.partnerViewContainer.style.display = "block";
+          els.partnerBuildMeta.textContent = `Проект: ${sub.projectName} • От: ${sub.sender} • ${sub.sentAt}`;
+          if (els.partnerIframe.srcdoc !== sub.html) {
+            els.partnerIframe.srcdoc = sub.html;
+          }
+        }
+
+        const roomReviews = state.reviews.filter(r => r.roomKey === roomKey);
+        els.reviewsCountBadge.textContent = `Всего: ${roomReviews.length}`;
+        els.myReviewsList.innerHTML = "";
+
+        if (!roomReviews.length) {
+          const empty = document.createElement("div");
+          empty.className = "alert-box alert-info";
+          empty.textContent = "Отзывов по проектам в этой комнате пока нет.";
+          els.myReviewsList.appendChild(empty);
+          return;
+        }
+
+        roomReviews.slice().reverse().forEach(rev => {
+          const item = document.createElement("div");
+          item.className = "review-item";
+          item.innerHTML = `
+            <div class="review-project">Проект: ${escapeHtml(rev.projectName)}</div>
+            <div style="font-size:0.86rem;margin-bottom:4px;">${escapeHtml(rev.text)}</div>
+            <div style="font-size:0.74rem;color:var(--text-secondary);">${escapeHtml(rev.author)} • ${escapeHtml(rev.createdAt)}</div>
+          `;
+          els.myReviewsList.appendChild(item);
+        });
+      }
+
+      els.reloadPartnerBtn.addEventListener("click", () => {
+        const sub = state.partnerSubmissions[state.session.roomKey];
+        if (sub && sub.html) {
+          els.partnerIframe.srcdoc = "";
+          requestAnimationFrame(() => { els.partnerIframe.srcdoc = sub.html; });
+          showToast("Просмотр перезагружен");
+        }
+      });
+
+      els.fullscreenPartnerBtn.addEventListener("click", () => {
+        els.partnerStage.classList.add("fullscreen-mode");
+      });
+
+      els.exitFullscreenPartnerBtn.addEventListener("click", () => {
+        els.partnerStage.classList.remove("fullscreen-mode");
+      });
+
+      els.submitReviewBtn.addEventListener("click", () => {
+        const text = els.partnerReviewInput.value.trim();
+        if (!text) {
+          showToast("Введите текст отзыва");
+          return;
+        }
+        const roomKey = state.session.roomKey;
+        const sub = state.partnerSubmissions[roomKey];
+        const projectName = sub && sub.projectName ? sub.projectName : getCurrentProject().name;
+
+        state.reviews.push({
+          id: uid("rev"),
+          roomKey,
+          projectName,
+          author: state.session.user,
+          text,
+          createdAt: new Date().toLocaleString("ru-RU")
+        });
+        els.partnerReviewInput.value = "";
+        persistState(true);
+        renderPartnerSection();
+        showToast(`Отзыв сохранён к проекту «${projectName}»`);
+      });
+
+      function buildWorkflowYaml(appName, packageId) {
+        const safeAppName = (appName || "CodeRoom Studio").replace(/"/g, '\"');
+        const safePkg = (packageId || "com.coderoom.studio").trim();
+        return [
+          "name: Build Android APK",
+          "",
+          "on:",
+          "  workflow_dispatch:",
+          "    inputs:",
+          "      app_name:",
+          "        description: "Название приложения"",
+          "        required: false",
+          "        default: "" + safeAppName + """,
+          "      package_id:",
+          "        description: "Package ID (например com.coderoom.studio)"",
+          "        required: false",
+          "        default: "" + safePkg + """,
+          "",
+          "permissions:",
+          "  contents: write",
+          "  actions: read",
+          "",
+          "jobs:",
+          "  build-apk:",
+          "    runs-on: ubuntu-latest",
+          "    steps:",
+          "      - name: Checkout repository",
+          "        uses: actions/checkout@v4",
+          "",
+          "      - name: Setup Node.js",
+          "        uses: actions/setup-node@v4",
+          "        with:",
+          "          node-version: "22"",
+          "",
+          "      - name: Setup Java 17 & Android SDK",
+          "        uses: actions/setup-java@v5",
+          "        with:",
+          "          distribution: "temurin"",
+          "          java-version: "17"",
+          "",
+          "      - name: Prepare web assets in www/",
+          "        run: |",
+          "          rm -rf www",
+          "          mkdir -p www",
+          "          cp index.html www/index.html",
+          "          [ -d css ] && cp -r css www/ || true",
+          "          [ -d js ] && cp -r js www/ || true",
+          "          [ -d img ] && cp -r img www/ || true",
+          "          [ -d audio ] && cp -r audio www/ || true",
+          "          [ -d video ] && cp -r video www/ || true",
+          "          [ -d fonts ] && cp -r fonts www/ || true",
+          "          ls -lh www/index.html",
+          "          grep -c "<style>" www/index.html || true",
+          "",
+          "      - name: Setup Capacitor & Android project",
+          "        run: |",
+          "          npm init -y",
+          "          npm install --no-save @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6",
+          "          APP_NAME="${{ github.event.inputs.app_name || '" + safeAppName + "' }}"",
+          "          PKG_ID="${{ github.event.inputs.package_id || '" + safePkg + "' }}"",
+          "          npx cap init "$APP_NAME" "$PKG_ID" --web-dir=www",
+          "          npx cap add android",
+          "          npx cap sync android",
+          "",
+          "      - name: Build Debug APK",
+          "        run: |",
+          "          cd android",
+          "          chmod +x gradlew",
+          "          ./gradlew assembleDebug",
+          "",
+          "      - name: Upload APK artifact",
+          "        uses: actions/upload-artifact@v4",
+          "        with:",
+          "          name: coderoom-studio-debug-apk",
+          "          path: android/app/build/outputs/apk/debug/app-debug.apk"
+        ].join("
+");
+      }
+
+      function renderApkSection() {
+        els.apkAppName.value = state.apkConfig.appName;
+        els.apkPackageId.value = state.apkConfig.packageId;
+        els.ghUsername.value = state.apkConfig.ghUsername;
+        els.ghRepo.value = state.apkConfig.ghRepo;
+        els.ghToken.value = state.apkConfig.ghToken;
+        els.workflowPreviewArea.value = buildWorkflowYaml(state.apkConfig.appName, state.apkConfig.packageId);
+      }
+
+      function readApkInputs() {
+        state.apkConfig.appName = els.apkAppName.value.trim() || "CodeRoomApp";
+        state.apkConfig.packageId = els.apkPackageId.value.trim() || "com.coderoom.mobileapp";
+        state.apkConfig.ghUsername = els.ghUsername.value.trim();
+        state.apkConfig.ghRepo = els.ghRepo.value.trim();
+        state.apkConfig.ghToken = els.ghToken.value.trim();
+        persistState(false);
+      }
+
+      els.generateWorkflowBtn.addEventListener("click", () => {
+        readApkInputs();
+        els.workflowPreviewArea.value = buildWorkflowYaml(state.apkConfig.appName, state.apkConfig.packageId);
+        showToast("Workflow build-apk.yml обновлён");
+      });
+
+      els.downloadWorkflowBtn.addEventListener("click", () => {
+        readApkInputs();
+        const content = els.workflowPreviewArea.value || buildWorkflowYaml(state.apkConfig.appName, state.apkConfig.packageId);
+        triggerBrowserDownload(content, "build-apk.yml", "text/yaml;charset=utf-8");
+        showToast("Скачан build-apk.yml (поместите в .github/workflows/)");
+      });
+
+      els.triggerApkBuildBtn.addEventListener("click", async () => {
+        readApkInputs();
+        const { ghUsername, ghRepo, ghToken, appName, packageId } = state.apkConfig;
+        els.apkBuildLog.style.display = "block";
+        els.apkBuildLog.className = "alert-box alert-info";
+
+        if (!ghUsername || !ghRepo || !ghToken) {
+          els.apkBuildLog.className = "alert-box alert-error";
+          els.apkBuildLog.textContent = "Укажите GitHub Username, репозиторий и токен для запуска workflow_dispatch.";
+          return;
+        }
+
+        els.apkBuildLog.textContent = "Отправка запроса на запуск сборки APK в GitHub Actions...";
+        try {
+          const endpoint = `https://api.github.com/repos/${encodeURIComponent(ghUsername)}/${encodeURIComponent(ghRepo)}/actions/workflows/build-apk.yml/dispatches`;
+          const res = await fetch(endpoint, {
+            method: "POST",
+            headers: {
+              "Authorization": `Bearer ${ghToken}`,
+              "Accept": "application/vnd.github+json",
+              "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+              ref: "main",
+              inputs: {
+                app_name: appName,
+                package_id: packageId
+              }
+            })
+          });
+
+          if (res.status === 204 || res.ok) {
+            els.apkBuildLog.className = "alert-box alert-info";
+            els.apkBuildLog.textContent = `Сборка запущена! Проверьте вкладку Actions в репозитории ${ghUsername}/${ghRepo}.`;
+            showToast("Сборка APK запущена в GitHub");
+          } else {
+            const errBody = await res.text();
+            els.apkBuildLog.className = "alert-box alert-error";
+            els.apkBuildLog.textContent = `GitHub API ответил ${res.status}: ${errBody || "проверьте токен, ветку main и файл .github/workflows/build-apk.yml"}`;
+          }
+        } catch (err) {
+          els.apkBuildLog.className = "alert-box alert-error";
+          els.apkBuildLog.textContent = `Ошибка сети при обращении к GitHub API: ${err.message}`;
+        }
+      });
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      function escapeJs(str) {
+        return String(str)
+          .replace(/\/g, "\\")
+          .replace(/"/g, '\"')
+          .replace(/
+/g, "\n");
+      }
+
+      function renderAll() {
+        applyTheme();
+        updateRoomUI();
+        updateExportFolderUI();
+        renderProjectsBar();
+        renderFileTree();
+        renderEditor();
+        renderPartnerSection();
+        renderApkSection();
+      }
+
+      renderAll();
+      if (!isMobileBrowserOrWebView()) {
+        loadDirectoryHandleFromDb().then((handle) => {
+          if (handle) {
+            selectedExportDirHandle = handle;
+            state.exportFolderName = handle.name || state.exportFolderName;
+            updateExportFolderUI();
+          }
+        });
+      }
+
+      if (!state.session.hasConfiguredRoom) {
+        openRoomModal();
+      } else if (state.session.firebaseUrl) {
+        pullFromFirebase();
+      }
+    })();
+  </script>
+</body>
+</html>
